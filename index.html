@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic 8-ball</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:#fafafa;color:#111;font-family:system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+h1{font-size:22px;font-weight:500;margin:0}
+.hint{font-size:12px;color:#777;margin:0}
+#ball{width:260px;height:260px;border-radius:50%;background:#111;border:1px solid #333;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transform:translateZ(0)}
+#face{width:126px;height:126px;border-radius:50%;background:#f5f5f5;color:#111;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:44px;font-weight:500;line-height:1.2;transition:transform .18s}
+.row{display:flex;gap:8px}
+button{font-family:inherit;font-size:14px;padding:10px 18px;border-radius:8px;border:none;cursor:pointer}
+.primary{background:#111;color:#fff;font-weight:500}
+.ghost{background:#eee;color:#111;border:1px solid #ddd}
+@keyframes jolt{
+0%{transform:rotate(0) translateX(0)}
+20%{transform:rotate(-7deg) translateX(-8px)}
+40%{transform:rotate(6deg) translateX(7px)}
+60%{transform:rotate(-4deg) translateX(-4px)}
+80%{transform:rotate(3deg) translateX(3px)}
+100%{transform:rotate(0) translateX(0)}
+}
+</style>
+</head>
+<body>
+<h1>Magic 8-ball</h1>
+<p class="hint">shake your phone, or tap the ball</p>
+<div id="ball"><div id="face">8</div></div>
+<div class="row">
+<button class="primary" id="ask">Shake</button>
+<button class="ghost" id="perm">Enable shaking</button>
+</div>
+<script>
+var answers=[
+"Yes",
+"It is certain",
+"Without a doubt",
+"Grace says yes",
+"Marian approves",
+"Marian is certain",
+"Gracious things ahead",
+"Great ideas like Alexander the Great",
+"Great, like Alexander",
+"Olaf already knows",
+"Alexander bets on it",
+"Most likely",
+"Outlook good",
+"Absolutely",
+"Ask Mario De Lara",
+"Duterte may know the answer",
+"Seek the answers from Olaf",
+"Ask Olaf, he's seen more than you",
+"Olaf says not yet",
+"Marian is praying on it",
+"Grace is thinking",
+"Grace and patience",
+"Alexander just shrugged",
+"Alexander has to call Dwayne",
+"Karaoke away",
+"Reply hazy, try again",
+"Cannot predict now",
+"Concentrate and ask again",
+"No",
+"Don't count on it",
+"Not today, ask Duterte",
+"Olaf shakes his head",
+"Marian says not yet",
+"Alexander disagrees",
+"My sources say no",
+"Very doubtful"
+];
+var ball=document.getElementById("ball"),face=document.getElementById("face"),busy=false;
+function ask(){
+if(busy)return;
+busy=true;
+ball.style.animation="jolt .5s ease-in-out";
+face.style.transform="rotateY(90deg)";
+setTimeout(function(){
+face.textContent=answers[Math.floor(Math.random()*answers.length)];
+face.style.fontSize=face.textContent.length>12?"15px":"22px";
+face.style.transform="rotateY(0deg)";
+},260);
+setTimeout(function(){ball.style.animation="";busy=false},620);
+}
+ball.onclick=ask;
+document.getElementById("ask").onclick=ask;
+var permBtn=document.getElementById("perm");
+function start(){window.addEventListener("devicemotion",onMotion);permBtn.textContent="Shaking on"}
+permBtn.onclick=function(){
+if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
+DeviceMotionEvent.requestPermission().then(function(r){if(r==="granted")start()});
+}else{start()}
+};
+var last=0;
+function onMotion(e){
+var a=e.accelerationIncludingGravity;
+if(!a)return;
+var f=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);
+var n=Date.now();
+if(f>28&&n-last>900){last=n;ask()}
+}
+if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission!=="function")start();
+</script>
+</body>
+</html>
